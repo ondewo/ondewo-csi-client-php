@@ -111,13 +111,14 @@ final class ReleaseProcessTest extends TestCase
         self::assertStringNotContainsString('composer.json', $spc);
     }
 
-    public function testReleaseVerifyChecksTagNotesRunAndRegistry(): void
+    public function testReleaseVerifyChecksTagNotesAndRegistry(): void
     {
         $verify = self::recipe('release_verify_checks');
 
         self::assertStringContainsString('git ls-remote --exit-code --tags origin "refs/tags/${ONDEWO_CSI_VERSION}"', $verify);
         self::assertStringContainsString('release view "${ONDEWO_CSI_VERSION}"', $verify);
-        self::assertStringContainsString('--workflow release.yml --branch "${ONDEWO_CSI_VERSION}"', $verify);
+        // No GitHub workflow takes part in a release, so none is waited for.
+        self::assertStringNotContainsString('run list', $verify);
         self::assertStringContainsString('${PACKAGIST_P2_URL}', $verify);
         self::assertStringContainsString('${VERIFY_ATTEMPTS}', $verify);
     }
@@ -197,7 +198,7 @@ final class ReleaseProcessTest extends TestCase
     }
 
     /**
-     * The driver-wide VERIFY_ATTEMPTS / VERIFY_INTERVAL_S must reach the polling loops of
+     * The driver-wide VERIFY_ATTEMPTS / VERIFY_INTERVAL_S must reach the polling loop of
      * release_verify, through the sub-make that loads the credentials.
      */
     public function testAVerifyOverrideReachesThePolling(): void
@@ -205,8 +206,8 @@ final class ReleaseProcessTest extends TestCase
         [$status, $output] = self::dryRun(['release_verify', 'VERIFY_ATTEMPTS=7', 'VERIFY_INTERVAL_S=3', 'DEVOPS_ACCOUNT_DIR=']);
 
         self::assertSame(0, $status, "make -n release_verify failed:\n" . $output);
-        self::assertSame(2, substr_count($output, '-ge 7 ]'), 'both polling loops (release.yml run, Packagist) must use VERIFY_ATTEMPTS');
-        self::assertSame(2, substr_count($output, 'sleep 3;'), 'both polling loops must use VERIFY_INTERVAL_S');
+        self::assertSame(1, substr_count($output, '-ge 7 ]'), 'the Packagist polling loop must use VERIFY_ATTEMPTS');
+        self::assertSame(1, substr_count($output, 'sleep 3;'), 'the Packagist polling loop must use VERIFY_INTERVAL_S');
         self::assertStringNotContainsString('-ge 20 ]', $output);
     }
 
