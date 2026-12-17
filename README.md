@@ -69,7 +69,7 @@ The client version tracks the ONDEWO CSI API in major and minor version, so pin 
 matches the server you talk to:
 
 ```bash
-composer require ondewo/csi-client-php:^5.6
+composer require ondewo/csi-client-php:^5.10
 ```
 
 or, in `composer.json`:
@@ -77,7 +77,7 @@ or, in `composer.json`:
 ```json
 {
   "require": {
-    "ondewo/csi-client-php": "^5.6"
+    "ondewo/csi-client-php": "^5.10"
   }
 }
 ```
@@ -119,7 +119,7 @@ make setup_developer_environment_locally
 ```
 .
 ├── ondewo-csi-api              <----- submodule: the .proto definitions (ondewo/ = the services, google/ = imports)
-├── ondewo-proto-compiler   <----- submodule: the compiler images, pinned to tags/5.15.5
+├── ondewo-proto-compiler   <----- submodule: the compiler images, pinned to tags/5.17.0
 ├── auth                    <----- HAND-WRITTEN sources (ClientConfig: TLS / mutual TLS / Keycloak, bearer token, Keycloak token provider)
 ├── src                     <----- GENERATED stubs, committed - compiler-owned, wiped on every generation run
 │   ├── GPBMetadata         <----- descriptor bootstrap, one class per .proto
